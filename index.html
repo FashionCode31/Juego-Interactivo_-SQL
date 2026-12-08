@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SQL Detective: Operación Base de Datos</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-container">
+    <!-- Barra Superior -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="badge-dot"></span>
+        <h1>SQL Detective <span class="subtitle">// Operación Base de Datos</span></h1>
+      </div>
+      <div class="header-actions">
+        <span id="hud-score" class="hud-pill hidden">Puntos: <strong id="score-val">0</strong>/12</span>
+        <button id="btn-open-solucionario" class="btn btn-secondary">Ver Solucionario</button>
+      </div>
+    </header>
+
+    <!-- PANTALLA DE INICIO -->
+    <section id="screen-start" class="card screen-active">
+      <div class="hero-tag">RECURSO EDUCATIVO GAMIFICADO • LENGUAJE SQL</div>
+      <h2 class="hero-title">Resuelve 12 casos reales auditando consultas SQL</h2>
+      <p class="hero-desc">
+        Pon a prueba tu dominio de la sintaxis fundamental de SQL, operadores relacionales/especiales y lógica booleana. Analiza el esquema de la base de datos y selecciona la consulta exacta para recuperar la información solicitada.
+      </p>
+
+      <div class="grid-3">
+        <div class="info-box">
+          <h3>Bloque 1 (Retos 1–4)</h3>
+          <p><strong>Palabras clave:</strong> <code>SELECT</code>, <code>FROM</code>, <code>WHERE</code>, <code>DISTINCT</code>, <code>ORDER BY</code>, <code>LIMIT</code> y alias <code>AS</code>.</p>
+        </div>
+        <div class="info-box">
+          <h3>Bloque 2 (Retos 5–8)</h3>
+          <p><strong>Operadores:</strong> Relacionales (<code>=</code>, <code>&lt;&gt;</code>, <code>&gt;=</code>), <code>BETWEEN</code>, <code>IN</code>, <code>LIKE</code> (<code>%</code>, <code>_</code>) e <code>IS NULL</code>.</p>
+        </div>
+        <div class="info-box">
+          <h3>Bloque 3 (Retos 9–12)</h3>
+          <p><strong>Lógica Booleana:</strong> Condiciones compuestas con <code>AND</code>, <code>OR</code>, <code>NOT</code> y precedencia con paréntesis.</p>
+        </div>
+      </div>
+
+      <div class="rules-panel">
+        <h4>Reglas de la Operación</h4>
+        <ul>
+          <li>Cada caso presenta un requerimiento de negocio y 4 consultas SQL candidatas.</li>
+          <li>Recibirás <strong>retroalimentación técnica inmediata</strong> explicando por qué la consulta es válida o cuál es su error sintáctico/lógico.</li>
+          <li>Puedes consultar el <strong>Solucionario Oficial</strong> en cualquier momento desde el botón superior para validar las respuestas.</li>
+        </ul>
+      </div>
+
+      <div class="authors-banner">
+        <span class="authors-label">Autores e Integrantes del Equipo:</span>
+        <span class="authors-names">Jesús Noriega • Barbara Rodríguez • Lissette Navarro</span>
+      </div>
+
+      <div class="start-actions">
+        <button id="btn-start-game" class="btn btn-primary btn-lg">Iniciar Misión SQL →</button>
+      </div>
+    </section>
+
+    <!-- PANTALLA DE JUEGO -->
+    <section id="screen-game" class="hidden">
+      <!-- Esquema de Referencia Permanente -->
+      <div class="card schema-card">
+        <div class="schema-header">
+          <span class="schema-title">ESQUEMA DE REFERENCIA: Tabla <code>empleados</code></span>
+          <span class="schema-hint">Usa estos nombres de columna y tipos de datos</span>
+        </div>
+        <div class="table-responsive">
+          <table class="schema-table">
+            <thead>
+              <tr>
+                <th>id_emp (INT)</th>
+                <th>nombre (VARCHAR)</th>
+                <th>departamento (VARCHAR)</th>
+                <th>cargo (VARCHAR)</th>
+                <th>salario (DECIMAL)</th>
+                <th>fecha_ingreso (DATE)</th>
+                <th>telefono (VARCHAR)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>101</td>
+                <td>Ana Gómez</td>
+                <td>Sistemas</td>
+                <td>Analista</td>
+                <td>3200.00</td>
+                <td>2022-03-15</td>
+                <td>0414-5550101</td>
+              </tr>
+              <tr>
+                <td>102</td>
+                <td>Carlos Ruiz</td>
+                <td>Ventas</td>
+                <td>Ejecutivo</td>
+                <td>2100.00</td>
+                <td>2023-07-01</td>
+                <td><em>NULL</em></td>
+              </tr>
+              <tr>
+                <td>103</td>
+                <td>María Pérez</td>
+                <td>Sistemas</td>
+                <td>Arquitecta</td>
+                <td>4500.00</td>
+                <td>2021-11-10</td>
+                <td>0412-5550199</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tarjeta del Reto Actual -->
+      <div class="card challenge-card">
+        <div class="progress-row">
+          <span id="block-badge" class="block-badge">Bloque 1: Palabras Clave</span>
+          <span id="question-counter" class="counter-text">Reto 1 de 12</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div id="progress-bar-fill" class="progress-bar-fill" style="width: 8.33%;"></div>
+        </div>
+
+        <h3 id="challenge-title" class="challenge-title">Caso #1</h3>
+        <p id="challenge-prompt" class="challenge-prompt"></p>
+
+        <div id="options-container" class="options-grid"></div>
+
+        <!-- Panel de Retroalimentación -->
+        <div id="feedback-box" class="feedback-box hidden">
+          <div id="feedback-header" class="feedback-header"></div>
+          <p id="feedback-text" class="feedback-text"></p>
+          <div class="feedback-footer">
+            <button id="btn-next" class="btn btn-primary">Siguiente Reto →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANTALLA DE RESULTADOS -->
+    <section id="screen-results" class="card hidden">
+      <div class="results-center">
+        <div id="result-badge" class="hero-tag">AUDITORÍA COMPLETADA</div>
+        <h2 id="result-rank" class="hero-title">Arquitecto SQL Senior</h2>
+        <div class="score-circle">
+          <span id="final-score">12</span><small>/12</small>
+        </div>
+        <p id="result-summary" class="hero-desc"></p>
+
+        <div class="authors-banner">
+          <span class="authors-label">Desarrollado por:</span>
+          <span class="authors-names">Jesús Noriega • Barbara Rodríguez • Lissette Navarro</span>
+        </div>
+
+        <div class="start-actions">
+          <button id="btn-restart" class="btn btn-primary">Reiniciar Misión</button>
+          <button id="btn-results-solucionario" class="btn btn-secondary">Revisar Solucionario</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL DEL SOLUCIONARIO -->
+  <div id="modal-solucionario" class="modal-backdrop hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <h3>Solucionario Oficial — 12 Retos SQL</h3>
+          <p class="modal-sub">Autores: Jesús Noriega, Barbara Rodríguez, Lissette Navarro</p>
+        </div>
+        <button id="btn-close-solucionario" class="btn-close" aria-label="Cerrar">&times;</button>
+      </div>
+      <div id="solucionario-list" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    const CHALLENGES = [
+      // BLOQUE 1: Palabras clave esenciales
+      {
+        id: 1,
+        block: "Bloque 1: Palabras Clave Esenciales",
+        title: "Caso #1: Orden lógico de cláusulas y Alias",
+        prompt: "Se requiere obtener el nombre y salario de los empleados del departamento 'Sistemas', mostrando la columna salario con el alias 'Sueldo_Mensual'. ¿Cuál consulta respeta la sintaxis y el orden lógico de SQL?",
+        options: [
+          "SELECT nombre, salario AS Sueldo_Mensual FROM empleados WHERE departamento = 'Sistemas';",
+          "SELECT nombre, salario ALIAS Sueldo_Mensual WHERE departamento = 'Sistemas' FROM empleados;",
+          "FROM empleados SELECT nombre, salario AS Sueldo_Mensual WHERE departamento = 'Sistemas';",
+          "SELECT nombre, Sueldo_Mensual AS salario FROM empleados WHERE departamento = 'Sistemas';"
+        ],
+        correct: 0,
+        explanation: "En SQL estándar, el orden sintáctico obligatorio es SELECT -> FROM -> WHERE, y la palabra clave AS asigna un alias a la columna original (salario AS Sueldo_Mensual)."
+      },
+      {
+        id: 2,
+        block: "Bloque 1: Palabras Clave Esenciales",
+        title: "Caso #2: Eliminación de duplicados",
+        prompt: "La gerencia necesita un listado único de todos los departamentos existentes en la empresa, sin que se repitan nombres.",
+        options: [
+          "SELECT UNIQUE departamento FROM empleados;",
+          "SELECT DISTINCT departamento FROM empleados;",
+          "SELECT departamento FROM empleados WHERE DISTINCT;",
+          "SELECT ONLY departamento FROM empleados;"
+        ],
+        correct: 1,
+        explanation: "La cláusula DISTINCT se coloca inmediatamente después de SELECT para filtrar filas duplicadas y devolver únicamente valores únicos de la columna indicada."
+      },
+      {
+        id: 3,
+        block: "Bloque 1: Palabras Clave Esenciales",
+        title: "Caso #3: Ordenamiento descendente",
+        prompt: "Obtén el nombre y salario de todos los empleados ordenados desde el salario más alto hasta el más bajo.",
+        options: [
+          "SELECT nombre, salario FROM empleados SORT BY salario DESC;",
+          "SELECT nombre, salario FROM empleados ORDER BY salario ASC;",
+          "SELECT nombre, salario FROM empleados ORDER BY salario DESC;",
+          "SELECT nombre, salario ORDER BY salario DESC FROM empleados;"
+        ],
+        correct: 2,
+        explanation: "ORDER BY ordena el conjunto de resultados y DESC especifica el orden descendente (de mayor a menor). Por defecto, ORDER BY utiliza ASC (ascendente)."
+      },
+      {
+        id: 4,
+        block: "Bloque 1: Palabras Clave Esenciales",
+        title: "Caso #4: Restricción de cantidad de filas",
+        prompt: "Muestra únicamente los 3 empleados con mayor antigüedad (fecha_ingreso más antigua) en la empresa.",
+        options: [
+          "SELECT nombre, fecha_ingreso FROM empleados ORDER BY fecha_ingreso ASC LIMIT 3;",
+          "SELECT LIMIT 3 nombre, fecha_ingreso FROM empleados ORDER BY fecha_ingreso ASC;",
+          "SELECT nombre, fecha_ingreso FROM empleados WHERE LIMIT = 3 ORDER BY fecha_ingreso;",
+          "SELECT nombre, fecha_ingreso FROM empleados ORDER BY fecha_ingreso DESC LIMIT 3;"
+        ],
+        correct: 0,
+        explanation: "Para obtener los más antiguos se ordena de forma ascendente (ASC) por fecha_ingreso y al final de la consulta se aplica LIMIT 3 para restringir el resultado a 3 registros."
+      },
+
+      // BLOQUE 2: Operadores de comparación y especiales
+      {
+        id: 5,
+        block: "Bloque 2: Operadores de Comparación y Especiales",
+        title: "Caso #5: Evaluación de valores nulos",
+        prompt: "Identifica a los empleados que aún no tienen un número de teléfono registrado (campo vacío/nulo en la base de datos).",
+        options: [
+          "SELECT nombre FROM empleados WHERE telefono = NULL;",
+          "SELECT nombre FROM empleados WHERE telefono = 'NULL';",
+          "SELECT nombre FROM empleados WHERE telefono IS NULL;",
+          "SELECT nombre FROM empleados WHERE telefono <> NULL;"
+        ],
+        correct: 2,
+        explanation: "En SQL, NULL representa ausencia de valor y no puede compararse con '=' o '<>'. Siempre debe evaluarse mediante los operadores especiales IS NULL o IS NOT NULL."
+      },
+      {
+        id: 6,
+        block: "Bloque 2: Operadores de Comparación y Especiales",
+        title: "Caso #6: Rangos inclusivos con BETWEEN",
+        prompt: "Recupera los empleados cuyo salario se encuentre entre 2000 y 3500 (incluyendo ambos extremos).",
+        options: [
+          "SELECT nombre, salario FROM empleados WHERE salario BETWEEN 2000 TO 3500;",
+          "SELECT nombre, salario FROM empleados WHERE salario IN (2000, 3500);",
+          "SELECT nombre, salario FROM empleados WHERE salario BETWEEN 2000 AND 3500;",
+          "SELECT nombre, salario FROM empleados WHERE salario > 2000 AND < 3500;"
+        ],
+        correct: 2,
+        explanation: "El operador BETWEEN requiere la palabra clave AND para delimitar el inicio y el fin del rango (BETWEEN 2000 AND 3500), incluyendo ambos valores límite."
+      },
+      {
+        id: 7,
+        block: "Bloque 2: Operadores de Comparación y Especiales",
+        title: "Caso #7: Búsqueda de patrones con LIKE",
+        prompt: "Busca a todos los empleados cuyo teléfono comience con el prefijo '0414-' seguido de cualquier cantidad de caracteres.",
+        options: [
+          "SELECT nombre, telefono FROM empleados WHERE telefono LIKE '0414-%';",
+          "SELECT nombre, telefono FROM empleados WHERE telefono = '0414-*';",
+          "SELECT nombre, telefono FROM empleados WHERE telefono LIKE '0414-_';",
+          "SELECT nombre, telefono FROM empleados WHERE telefono IN '0414-%';"
+        ],
+        correct: 0,
+        explanation: "El operador LIKE permite buscar patrones de texto. El comodín '%' representa cero, uno o múltiples caracteres, mientras que '_' representa exactamente un solo carácter."
+      },
+      {
+        id: 8,
+        block: "Bloque 2: Operadores de Comparación y Especiales",
+        title: "Caso #8: Pertenencia a conjuntos con IN",
+        prompt: "Filtra los empleados que pertenezcan a los departamentos 'Sistemas', 'Finanzas' o 'Logística'.",
+        options: [
+          "SELECT nombre, departamento FROM empleados WHERE departamento = ('Sistemas', 'Finanzas', 'Logística');",
+          "SELECT nombre, departamento FROM empleados WHERE departamento IN ('Sistemas', 'Finanzas', 'Logística');",
+          "SELECT nombre, departamento FROM empleados WHERE departamento LIKE ('Sistemas', 'Finanzas', 'Logística');",
+          "SELECT nombre, departamento FROM empleados WHERE departamento BETWEEN 'Sistemas' AND 'Logística';"
+        ],
+        correct: 1,
+        explanation: "El operador IN evalúa si el valor de una columna coincide con cualquiera de los elementos listados dentro de los paréntesis, reemplazando múltiples condiciones OR."
+      },
+
+      // BLOQUE 3: Búsquedas booleanas y lógica condicional
+      {
+        id: 9,
+        block: "Bloque 3: Búsquedas Booleanas y Lógica Condicional",
+        title: "Caso #9: Conjunción estricta con AND",
+        prompt: "Obtén los empleados del departamento 'Sistemas' que además ganen estrictamente más de 3000.",
+        options: [
+          "SELECT nombre FROM empleados WHERE departamento = 'Sistemas' OR salario > 3000;",
+          "SELECT nombre FROM empleados WHERE departamento = 'Sistemas' AND salario >= 3000;",
+          "SELECT nombre FROM empleados WHERE departamento = 'Sistemas' AND salario > 3000;",
+          "SELECT nombre FROM empleados WHERE departamento = 'Sistemas' && salario => 3000;"
+        ],
+        correct: 2,
+        explanation: "El operador lógico AND exige que ambas condiciones sean verdaderas simultáneamente, y '>' evalúa 'estrictamente mayor que' (a diferencia de '>=')."
+      },
+      {
+        id: 10,
+        block: "Bloque 3: Búsquedas Booleanas y Lógica Condicional",
+        title: "Caso #10: Precedencia de operadores y paréntesis",
+        prompt: "Se buscan empleados que sean de 'Ventas' O de 'Marketing', pero en ambos casos deben ganar más de 2500. ¿Cómo evitas errores de precedencia?",
+        options: [
+          "SELECT nombre FROM empleados WHERE departamento = 'Ventas' OR departamento = 'Marketing' AND salario > 2500;",
+          "SELECT nombre FROM empleados WHERE (departamento = 'Ventas' OR departamento = 'Marketing') AND salario > 2500;",
+          "SELECT nombre FROM empleados WHERE departamento = 'Ventas' AND (departamento = 'Marketing' OR salario > 2500);",
+          "SELECT nombre FROM empleados WHERE departamento = ('Ventas' OR 'Marketing') AND salario > 2500;"
+        ],
+        correct: 1,
+        explanation: "En SQL, AND tiene mayor precedencia que OR. Sin paréntesis, SQL evaluaría primero 'Marketing AND salario > 2500' y incluiría a todos los de Ventas sin importar su sueldo."
+      },
+      {
+        id: 11,
+        block: "Bloque 3: Búsquedas Booleanas y Lógica Condicional",
+        title: "Caso #11: Negación lógica con NOT",
+        prompt: "Lista todos los empleados cuyo cargo NO sea 'Pasante' ni 'Becario'.",
+        options: [
+          "SELECT nombre, cargo FROM empleados WHERE cargo NOT IN ('Pasante', 'Becario');",
+          "SELECT nombre, cargo FROM empleados WHERE NOT cargo = 'Pasante' OR NOT cargo = 'Becario';",
+          "SELECT nombre, cargo FROM empleados WHERE cargo != ('Pasante', 'Becario');",
+          "SELECT nombre, cargo FROM empleados WHERE cargo IS NOT ('Pasante', 'Becario');"
+        ],
+        correct: 0,
+        explanation: "NOT IN excluye todos los registros que coincidan con los valores del conjunto. Usar 'NOT cargo = A OR NOT cargo = B' sería un error lógico porque siempre daría verdadero."
+      },
+      {
+        id: 12,
+        block: "Bloque 3: Búsquedas Booleanas y Lógica Condicional",
+        title: "Caso #12: Auditoría booleana integral",
+        prompt: "Encuentra empleados que NO pertenezcan a 'Ventas', tengan teléfono registrado y cuyo salario sea menor o igual a 4000.",
+        options: [
+          "SELECT nombre FROM empleados WHERE departamento <> 'Ventas' AND telefono IS NOT NULL AND salario <= 4000;",
+          "SELECT nombre FROM empleados WHERE NOT departamento = 'Ventas' OR telefono != NULL AND salario < 4000;",
+          "SELECT nombre FROM empleados WHERE departamento != 'Ventas' AND telefono IS NULL AND salario <= 4000;",
+          "SELECT nombre FROM empleados WHERE departamento <> 'Ventas' AND telefono IS NOT NULL OR salario <= 4000;"
+        ],
+        correct: 0,
+        explanation: "Combina correctamente la desigualdad (<> 'Ventas'), la verificación de no nulidad (telefono IS NOT NULL), el límite inclusivo (salario <= 4000) y el enlace estricto con AND."
+      }
+    ];
+
+    let currentIndex = 0;
+    let score = 0;
+    let answered = false;
+
+    const screenStart = document.getElementById("screen-start");
+    const screenGame = document.getElementById("screen-game");
+    const screenResults = document.getElementById("screen-results");
+    const hudScore = document.getElementById("hud-score");
+    const scoreVal = document.getElementById("score-val");
+
+    const blockBadge = document.getElementById("block-badge");
+    const questionCounter = document.getElementById("question-counter");
+    const progressBarFill = document.getElementById("progress-bar-fill");
+    const challengeTitle = document.getElementById("challenge-title");
+    const challengePrompt = document.getElementById("challenge-prompt");
+    const optionsContainer = document.getElementById("options-container");
+    const feedbackBox = document.getElementById("feedback-box");
+    const feedbackHeader = document.getElementById("feedback-header");
+    const feedbackText = document.getElementById("feedback-text");
+    const btnNext = document.getElementById("btn-next");
+
+    const modalSolucionario = document.getElementById("modal-solucionario");
+    const solucionarioList = document.getElementById("solucionario-list");
+
+    function initSolucionario() {
+      solucionarioList.innerHTML = CHALLENGES.map((item) => `
+        <div class="sol-item">
+          <div class="sol-meta">${item.block}</div>
+          <div class="sol-title">${item.title}</div>
+          <p class="sol-prompt">${item.prompt}</p>
+          <pre class="sol-code">${item.options[item.correct]}</pre>
+          <p class="sol-exp"><strong>Fundamento técnico:</strong> ${item.explanation}</p>
+        </div>
+      `).join("");
+    }
+
+    function startGame() {
+      currentIndex = 0;
+      score = 0;
+      scoreVal.textContent = "0";
+      screenStart.classList.add("hidden");
+      screenResults.classList.add("hidden");
+      screenGame.classList.remove("hidden");
+      hudScore.classList.remove("hidden");
+      renderChallenge();
+    }
+
+    function renderChallenge() {
+      answered = false;
+      const item = CHALLENGES[currentIndex];
+      blockBadge.textContent = item.block;
+      questionCounter.textContent = `Reto ${currentIndex + 1} de ${CHALLENGES.length}`;
+      progressBarFill.style.width = `${((currentIndex + 1) / CHALLENGES.length) * 100}%`;
+      challengeTitle.textContent = item.title;
+      challengePrompt.textContent = item.prompt;
+      feedbackBox.classList.add("hidden");
+
+      const letters = ["A", "B", "C", "D"];
+      optionsContainer.innerHTML = "";
+      item.options.forEach((sqlText, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.innerHTML = `<span class="opt-letter">${letters[idx]}</span><code>${sqlText}</code>`;
+        btn.addEventListener("click", () => selectOption(idx, btn));
+        optionsContainer.appendChild(btn);
+      });
+
+      btnNext.textContent = currentIndex === CHALLENGES.length - 1 ? "Ver Resultados Finales →" : "Siguiente Reto →";
+    }
+
+    function selectOption(selectedIndex, selectedBtn) {
+      if (answered) return;
+      answered = true;
+
+      const item = CHALLENGES[currentIndex];
+      const allBtns = optionsContainer.querySelectorAll(".option-btn");
+      allBtns.forEach((b) => (b.disabled = true));
+
+      if (selectedIndex === item.correct) {
+        score++;
+        scoreVal.textContent = score;
+        selectedBtn.classList.add("correct");
+        feedbackBox.className = "feedback-box feedback-ok";
+        feedbackHeader.textContent = "✓ Consulta SQL Válida — Caso Resuelto";
+      } else {
+        selectedBtn.classList.add("incorrect");
+        allBtns[item.correct].classList.add("correct");
+        feedbackBox.className = "feedback-box feedback-err";
+        feedbackHeader.textContent = "✕ Error Sintáctico o Lógico Detectado";
+      }
+
+      feedbackText.textContent = item.explanation;
+      feedbackBox.classList.remove("hidden");
+    }
+
+    function nextStep() {
+      if (currentIndex < CHALLENGES.length - 1) {
+        currentIndex++;
+        renderChallenge();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+      screenGame.classList.add("hidden");
+      screenResults.classList.remove("hidden");
+      document.getElementById("final-score").textContent = score;
+
+      const rankEl = document.getElementById("result-rank");
+      const summaryEl = document.getElementById("result-summary");
+
+      if (score >= 10) {
+        rankEl.textContent = "Rango: Arquitecto SQL Senior";
+        summaryEl.textContent = "Dominio sobresaliente de la sintaxis SQL, operadores especiales y precedencia booleana.";
+      } else if (score >= 7) {
+        rankEl.textContent = "Rango: Analista de Datos SQL";
+        summaryEl.textContent = "Buen desempeño general. Revisa los detalles de precedencia lógica y operadores especiales para alcanzar la perfección.";
+      } else {
+        rankEl.textContent = "Rango: Aprendiz de Bases de Datos";
+        summaryEl.textContent = "Te recomendamos revisar el solucionario oficial y volver a intentar la misión para afianzar las cláusulas fundamentales.";
+      }
+    }
+
+    document.getElementById("btn-start-game").addEventListener("click", startGame);
+    document.getElementById("btn-restart").addEventListener("click", startGame);
+    btnNext.addEventListener("click", nextStep);
+
+    document.getElementById("btn-open-solucionario").addEventListener("click", () => modalSolucionario.classList.remove("hidden"));
+    document.getElementById("btn-results-solucionario").addEventListener("click", () => modalSolucionario.classList.remove("hidden"));
+    document.getElementById("btn-close-solucionario").addEventListener("click", () => modalSolucionario.classList.add("hidden"));
+    modalSolucionario.addEventListener("click", (e) => {
+      if (e.target === modalSolucionario) modalSolucionario.classList.add("hidden");
+    });
+
+    initSolucionario();
+  </script>
+</body>
+</html>
